@@ -26,6 +26,7 @@ class BlockScreen extends ConsumerStatefulWidget {
 
 class _BlockScreenState extends ConsumerState<BlockScreen> {
   Map<String, dynamic>? _blockInformation;
+  Map<String, dynamic>? _blockInformationError;
   bool _isBlockInformationFetched = false;
   bool _isLastBlock = false;
   Widget? _scaffoldBody;
@@ -39,11 +40,15 @@ class _BlockScreenState extends ConsumerState<BlockScreen> {
       final getblockToken = ref.watch(settingsProvider).token;
       final blockInformation = await fetchFromGetBlock(getblockToken,
         'getblock', [widget.blockHash,1]);
-
+      
       setState(() {
         _blockInformation = blockInformation['result'];
         // Last Block?
-        _isLastBlock = _blockInformation!['nextblockhash'] == null;
+        if (_blockInformation != null) { 
+          _isLastBlock = _blockInformation!['nextblockhash'] == null; 
+        }
+        // Error?
+        _blockInformationError = blockInformation['error'];
       });
       _isBlockInformationFetched = true;
     } catch(e) {
@@ -235,6 +240,21 @@ class _BlockScreenState extends ConsumerState<BlockScreen> {
       );
       setState(() {
         _scaffoldBody = blockInformation;
+      });
+    } else if (_blockInformationError != null) {
+      setState(() {
+        _scaffoldBody = Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
+            child: Center(
+              child: Text(
+                _blockInformationError!["message"],
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface,),
+              ),
+            )
+          ),
+        );
       });
     } else {
       // Scaffolf Body if Block information is not ready

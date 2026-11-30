@@ -27,6 +27,7 @@ class TxScreen extends ConsumerStatefulWidget {
 
 class _TxScreenState extends ConsumerState<TxScreen> {
   Map<String, dynamic>? _txInformation;
+  Map<String, dynamic>? _txInformationError;
   bool _isTxInformationFetched = false;
   Widget? _scaffoldBody;
   bool _showHex = false;
@@ -42,6 +43,8 @@ class _TxScreenState extends ConsumerState<TxScreen> {
 
       setState(() {
         _txInformation = txInformation['result'];
+        // Error?
+        _txInformationError = txInformation['error'];
       });
       _isTxInformationFetched = true;
     } catch(e) {
@@ -167,6 +170,21 @@ class _TxScreenState extends ConsumerState<TxScreen> {
       );
       setState(() {
         _scaffoldBody = txInformation;
+      });
+    } else if (_txInformationError != null) {
+      setState(() {
+        _scaffoldBody = Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
+            child: Center(
+              child: Text(
+                _txInformationError!["message"],
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface,),
+              ),
+            )
+          ),
+        );
       });
     } else {
       // Scaffolf Body if Tx information is not ready

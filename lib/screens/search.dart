@@ -21,6 +21,8 @@ class SearchScreen extends ConsumerStatefulWidget{
 
 class _SearchScreenState extends ConsumerState<SearchScreen> {
   final _searchController = TextEditingController();
+  String _blockhash = "";
+  bool _showHeightResults = false;
   bool _showBlockResults = false;
   bool _showTxResults = false;
   bool _showWalletResults = false;
@@ -38,6 +40,26 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
     if (searchString.isEmpty || 
       !regex.hasMatch(searchString[0])) { return; }
 
+    // Height?
+    try {
+      final heightInformation = await fetchFromGetBlock(getblockToken,
+        'getblockhash', [int.tryParse(searchString)]);
+      if (heightInformation['result'] != null) {
+        setState(() {
+          _showHeightResults = true;
+          _nothing = false;
+          _blockhash = heightInformation['result'];
+        });        
+      } else {
+        setState(() {
+          _showHeightResults = false;
+        }); 
+      }
+    } catch(e) {
+      setState(() {
+        _showHeightResults = false;
+      }); 
+    }    
     // Block?
     try {
       final blockInformation = await fetchFromGetBlock(getblockToken,
@@ -138,7 +160,7 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
               TextField(
                 controller: _searchController,
                 decoration: InputDecoration(
-                  labelText: 'Search Block, Tx, or Address',
+                  labelText: 'Search Block (height or hash), Tx, or Address',
                 ),
                 style: TextStyle(
                   color: Theme.of(context).colorScheme.onSurface,
@@ -152,6 +174,23 @@ class _SearchScreenState extends ConsumerState<SearchScreen> {
                 label: const Text('Search'),
               ),
               const SizedBox(height:40),
+              // Show height results?
+              if (_showHeightResults)
+                ExplorerElementCard(
+                  elements: CardElements(
+                    title: 'Block',
+                    text: _blockhash,
+                  ), 
+                  onTap: () {
+                    Navigator.of(context).push(
+                      MaterialPageRoute(
+                        builder: (ctx) => BlockScreen(
+                          blockHash: _blockhash,
+                        ),
+                      )
+                    );
+                  }
+                ),
               // Show block results?
               if (_showBlockResults)
                 ExplorerElementCard(

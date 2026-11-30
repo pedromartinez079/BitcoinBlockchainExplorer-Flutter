@@ -24,6 +24,7 @@ class AddressScreen extends ConsumerStatefulWidget {
 
 class _AddressScreenState extends ConsumerState<AddressScreen> {
   Map<dynamic, dynamic>? _addressInformation;
+  Map<dynamic, dynamic>? _addressInformationError;
   bool _isAddressInformationFetched = false;
   Widget? _scaffoldBody;
   bool _showTxList = false;
@@ -35,7 +36,11 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
         'multiaddr?active=${widget.address}');
       
       setState(() {
-        _addressInformation = jsonDecode(addressInformation['data']);
+        if (addressInformation['data'] != null) {
+          _addressInformation = jsonDecode(addressInformation['data']);
+        } else if (addressInformation['error'] != null) {
+          _addressInformationError = (addressInformation['error']);
+        }
       });
       _isAddressInformationFetched = true;
     } catch(e) {
@@ -141,6 +146,21 @@ class _AddressScreenState extends ConsumerState<AddressScreen> {
       );
       setState(() {
         _scaffoldBody = addressInformation;
+      });
+    } else if (_addressInformationError != null) {
+      setState(() {
+        _scaffoldBody = Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
+            child: Center(
+              child: Text(
+                _addressInformationError!["body"]["message"],
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface,),
+              ),
+            )
+          ),
+        );
       });
     } else {
       // Scaffolf Body if Wallet information is not ready
