@@ -21,6 +21,11 @@ Future<Map<String, dynamic>> fetchFromGetBlock(String token,
   if (response.statusCode == 200) {
     return json.decode(response.body) as Map<String, dynamic>;
   } else {
-    throw Exception('${response.statusCode} ${response.reasonPhrase}, ${response.body}');    
+    throw Exception({
+      "source": "GetBlock", 
+      "code": response.statusCode, 
+      "reason": response.reasonPhrase,
+      "request": response.request,
+    });
   }
 }

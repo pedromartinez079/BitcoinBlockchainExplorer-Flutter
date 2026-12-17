@@ -25,6 +25,7 @@ class NetworkStatusScreen extends ConsumerStatefulWidget {
 
 class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
   Map<String, dynamic>? _networkStatus;
+  Map<String, dynamic>? _networkStatusError;
   bool _isNetworkStatusFetched = false;
   Widget? _scaffoldBody;
 
@@ -39,7 +40,7 @@ class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
       final int secondsLeft = blocksLeft * avgBlockTimeSec;
       final Duration duration = Duration(seconds: secondsLeft);
       final DateTime estimatedDate = DateTime.now().add(duration);
-      final double nextHalvingSubsidy = double.parse(blockreward) / 2;      
+      final double nextHalvingSubsidy = blockreward / 2;      
       return { 
         "nextHalvingBlock": nextHalvingBlock, 
         "blocksLeft": blocksLeft,
@@ -78,23 +79,25 @@ class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
       final blocks = await fetchFromGetBlock(getblockToken, 'getblockcount', []);
       final hashrate = await fetchFromGetBlock(getblockToken, 'getnetworkhashps', []);
       final difficulty = await fetchFromGetBlock(getblockToken, 'getdifficulty', []);
-      final rewardperblock = await fetchFromBlockchainInfo('q/bcperblock');
-      final mempool = await fetchFromGetBlock(getblockToken, 'getmempoolinfo', []);
-      final estimatedfees = await fetchFromURL('https://mempool.space/api/v1/fees/recommended');
-      final nexthalving = estimateNextHalving(blocks['result'], rewardperblock['data']);
-      final totalcoins = await fetchFromBlockchainInfo('q/totalbc');
       final lastBlockHash = await fetchFromGetBlock(getblockToken, 'getbestblockhash', []);
-      
+      final mempool = await fetchFromGetBlock(getblockToken, 'getmempoolinfo', []);
+      final blockStats = await fetchFromGetBlock(getblockToken, 'getblockstats', [blocks['result']]);
+      final estimatedfees = await fetchFromURL('https://mempool.space/api/v1/fees/recommended');      
+      final blockchairstats = await fetchFromURL('https://api.blockchair.com/bitcoin/stats');
+      final blockchairstatsdecoded = await jsonDecode(blockchairstats['data']);
+      final totalcoins = await blockchairstatsdecoded['data']['circulation'];
+      final rewardperblock = blockStats['result']['subsidy']/100000000;
+      final nexthalving = estimateNextHalving(blocks['result'], rewardperblock);      
 
       final networkStatus = {
         "blocks": blocks['result'],
         "hashrate": formatCompact(hashrate['result']),
         "difficulty": formatCompact(difficulty['result']),
-        "rewardperblock": rewardperblock['data'],
+        "rewardperblock": rewardperblock,
         "mempool": mempool['result'],
         "estimatedfees": jsonDecode(estimatedfees['data']),
         "nexthalving": nexthalving,
-        "totalcoins": formatCompact(double.parse(totalcoins['data'])/100000000, decimals: 6),
+        "totalcoins": formatCompact(totalcoins/100000000, decimals: 6),
         "lastblockhash": lastBlockHash['result'],
       };
       
@@ -107,10 +110,16 @@ class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
       ScaffoldMessenger.of(context).showSnackBar(
         SnackBar(
           backgroundColor: Colors.cyanAccent,
-          content: Text('${e.toString()}\nCheck GetBlock token!'),
+          content: Text(e.toString()),
           duration: Duration(seconds: 5),
         ),        
       );
+      if (!e.toString().contains('source: GetBlock, code: 404')) {              
+        setState(() {
+          _networkStatusError = { "information": e };
+          _isNetworkStatusFetched = true;
+        });
+      }
     }
   }
 
@@ -227,6 +236,21 @@ class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
       );
       setState(() {
         _scaffoldBody = networkStatus;
+      });
+    } else if (_networkStatusError != null) {
+      setState(() {
+        _scaffoldBody = Padding(
+          padding: const EdgeInsets.all(8.0),
+          child: ConstrainedBox(
+            constraints: BoxConstraints(minHeight: MediaQuery.of(context).size.height),
+            child: Center(
+              child: Text(
+                _networkStatusError!["information"].toString(),
+                style: TextStyle(fontSize: 18, fontWeight: FontWeight.bold, color: Theme.of(context).colorScheme.onSurface,),
+              ),
+            )
+          ),
+        );
       });
     } else {
       // Scaffolf Body if NetworkStatus information is not ready

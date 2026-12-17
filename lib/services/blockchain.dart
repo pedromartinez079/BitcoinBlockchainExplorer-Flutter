@@ -31,6 +31,11 @@ Future<Map<String, dynamic>> fetchFromURL(String url) async {
   if (response.statusCode == 200) {
     return {'data' : response.body} as Map<String, dynamic>;
   } else {
-    throw Exception('${response.statusCode} ${response.reasonPhrase} ${response.body}');    
+    throw Exception({
+      "source": "URL", 
+      "code": response.statusCode, 
+      "reason": response.reasonPhrase,
+      "request": response.request,
+    });    
   }
 }
