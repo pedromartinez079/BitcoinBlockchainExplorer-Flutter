@@ -1,6 +1,14 @@
 import java.util.Properties
 import java.io.FileInputStream
 
+import org.jetbrains.kotlin.gradle.dsl.JvmTarget
+
+kotlin {
+    compilerOptions {
+        jvmTarget.set(JvmTarget.JVM_11)
+    }
+}
+
 val keystoreProperties = Properties()
 val keystorePropertiesFile = rootProject.file("key.properties")
 if (keystorePropertiesFile.exists()) {
@@ -9,7 +17,7 @@ if (keystorePropertiesFile.exists()) {
 
 plugins {
     id("com.android.application")
-    id("kotlin-android")
+    // id("kotlin-android")
     // The Flutter Gradle Plugin must be applied after the Android and Kotlin Gradle plugins.
     id("dev.flutter.flutter-gradle-plugin")
 }
@@ -24,10 +32,6 @@ android {
         targetCompatibility = JavaVersion.VERSION_11
     }
 
-    kotlinOptions {
-        jvmTarget = JavaVersion.VERSION_11.toString()
-    }
-
     defaultConfig {
         // TODO: Specify your own unique Application ID (https://developer.android.com/studio/build/application-id.html).
         applicationId = "com.inkawall.bitcoin_blockchain_explorer"
@@ -35,16 +39,21 @@ android {
         // For more information, see: https://flutter.dev/to/review-gradle-config.
         // Check https://apilevels.com/
         minSdk = flutter.minSdkVersion
-        targetSdk = 36
-        versionCode =13
-        versionName = "1.0.12"
+        targetSdk = flutter.targetSdkVersion
+        versionCode = flutter.versionCode
+        versionName = flutter.versionName
     }
 
     signingConfigs {
         create("release") {
             keyAlias = keystoreProperties["keyAlias"] as String?
             keyPassword = keystoreProperties["keyPassword"] as String?
-            storeFile = file(keystoreProperties["storeFile"] as String?)
+            // storeFile = file(keystoreProperties["storeFile"] as String?)
+            val storeFilePath = keystoreProperties["storeFile"] as? String
+                ?: throw GradleException("Falta storeFile en key.properties")
+
+            storeFile = file(storeFilePath)
+
             storePassword = keystoreProperties["storePassword"] as String?
         }
     }

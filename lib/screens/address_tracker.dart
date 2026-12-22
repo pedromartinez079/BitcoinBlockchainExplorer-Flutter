@@ -1,7 +1,7 @@
+import 'package:material_ui/material_ui.dart';
 import 'dart:convert';
 import 'package:bitcoin_blockchain_explorer/services/blockchain.dart';
 import 'package:bitcoin_blockchain_explorer/widgets/wallet.dart';
-import 'package:flutter/material.dart';
 import 'package:flutter_riverpod/flutter_riverpod.dart';
 
 import 'package:bitcoin_blockchain_explorer/providers/wallets_provider.dart';

@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 import 'package:bitcoin_blockchain_explorer/widgets/card.dart';
 import 'package:bitcoin_blockchain_explorer/screens/tx.dart';
 
