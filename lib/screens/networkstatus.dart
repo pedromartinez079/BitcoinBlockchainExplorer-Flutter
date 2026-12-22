@@ -24,6 +24,7 @@ class NetworkStatusScreen extends ConsumerStatefulWidget {
 }
 
 class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
+  String? _getblockToken;
   Map<String, dynamic>? _networkStatus;
   Map<String, dynamic>? _networkStatusError;
   bool _isNetworkStatusFetched = false;
@@ -75,7 +76,8 @@ class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
 
     // Get NetworkStatus information
     try {
-      final getblockToken = ref.watch(settingsProvider).token;
+      //final getblockToken = ref.watch(settingsProvider).token;
+      final getblockToken = _getblockToken!;
       final blocks = await fetchFromGetBlock(getblockToken, 'getblockcount', []);
       final hashrate = await fetchFromGetBlock(getblockToken, 'getnetworkhashps', []);
       final difficulty = await fetchFromGetBlock(getblockToken, 'getdifficulty', []);
@@ -128,9 +130,11 @@ class _NetworkStatusScreenState extends ConsumerState<NetworkStatusScreen> {
     Widget? networkStatus;
     List<String>? mempoolTextList;
     List<String>? estimatedFeesTextList;
-    List<String>? nextHalvingTextList;
+    List<String>? nextHalvingTextList; 
 
-    if (!_isNetworkStatusFetched) { 
+    _getblockToken = ref.watch(settingsProvider).token;
+
+    if (!_isNetworkStatusFetched && _getblockToken != null && _getblockToken != '') { 
       _getNetworkStatus();
     }    
 
